@@ -1,0 +1,17 @@
+{
+  "builds": [
+    {
+      "src": "cmd/main.go",
+      "use": "@vercel/go"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "cmd/main.go"
+    }
+  ],
+  "env": {
+    "GO_VERSION": "1.22"
+  }
+}
