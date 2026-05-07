@@ -1,148 +1,359 @@
 # FlowMind - 企业级 Agentic 编排与交付平台
 
-一个支持可视化编排、具备代码执行与自愈能力、兼容 MCP 协议的企业级 AI 开发操作系统。
+## 产品概述
 
-## ✨ 功能特性
+FlowMind 是一款企业级的 Agentic 编排与交付平台，旨在帮助企业高效地设计、管理和执行自动化工作流程。平台提供直观的可视化工作流编辑器，支持多种节点类型和灵活的连接方式，助力企业实现业务流程自动化。
 
-### 核心功能
-- **可视化编排** - 拖拽式节点编辑器，支持 Start/End/Code/MCP/Condition 节点
-- **工作流管理** - 创建、保存、加载、删除工作流
-- **MCP 协议** - 支持连接外部数据源和工具
-- **代码执行** - 安全沙箱环境执行 AI 生成代码
-- **执行引擎** - 支持异步工作流执行和状态追踪
-- **版本控制** - 工作流版本管理与回滚
+## 核心功能
 
-### 安全特性
-- **JWT 认证** - 基于 Token 的身份验证
-- **请求限流** - IP 级别的请求频率限制
-- **代码沙箱** - Docker 隔离的代码执行环境
-- **输入校验** - 参数验证与安全防护
+### 1. 可视化工作流编辑器
+- 拖拽式节点创建和连接
+- 实时预览工作流布局
+- 支持撤销/重做操作
+- 工作流导入/导出功能
 
-### 用户体验
-- **撤销/重做** - 支持操作历史
-- **工作流导入/导出** - JSON 格式数据交换
-- **节点连线** - SVG 可视化连接线
-- **响应式设计** - 现代化 UI 界面
+### 2. 节点类型支持
+- **开始节点**：工作流入口
+- **结束节点**：工作流终止
+- **代码节点**：执行自定义代码逻辑
+- **MCP 节点**：调用外部工具和服务
+- **条件节点**：分支逻辑处理
 
-## 🛠️ 技术栈
+### 3. 工作流管理
+- 创建、编辑、删除工作流
+- 版本控制与历史追溯
+- 工作流状态管理
 
-| 模块 | 技术 |
-|------|------|
-| 后端核心 | Go (Golang) + Gin |
-| 前端交互 | React + TypeScript + Vite |
-| 可视化编排 | ReactFlow 风格节点编辑器 |
-| 数据存储 | MySQL |
-| 代码执行 | Docker / WebAssembly |
-| 认证系统 | JWT |
+### 4. 执行引擎
+- 工作流执行与监控
+- 实时日志输出
+- 执行状态追踪
 
-## 🚀 快速开始
+### 5. MCP 集成
+- Model Context Protocol 支持
+- 外部工具接入能力
+- 插件化架构设计
 
-### 环境要求
-- Go 1.22+
-- Node.js 20+
-- MySQL 8.0+
+## 技术架构
 
-### 开发模式
+### 架构图
 
-**启动后端**
-```bash
-cd backend
-go mod download
-go run cmd/main.go
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    FlowMind 平台架构                        │
+├─────────────────────────────────────────────────────────────┤
+│  前端层 (Frontend)                                         │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  React + ReactFlow + TypeScript                     │   │
+│  │  - 可视化工作流编辑器                                │   │
+│  │  - 用户认证界面                                     │   │
+│  │  - 工作流管理面板                                   │   │
+│  └─────────────────────────────────────────────────────┘   │
+├─────────────────────────────────────────────────────────────┤
+│  API 网关层 (API Gateway)                                  │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  Gin Framework (Go)                                 │   │
+│  │  - 路由管理                                         │   │
+│  │  - 认证中间件                                       │   │
+│  │  - 限流控制                                         │   │
+│  │  - CORS 处理                                       │   │
+│  └─────────────────────────────────────────────────────┘   │
+├─────────────────────────────────────────────────────────────┤
+│  业务逻辑层 (Service Layer)                                │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  - 工作流引擎 (Workflow Engine)                     │   │
+│  │  - 代码沙箱 (Code Sandbox)                          │   │
+│  │  - MCP 连接器 (MCP Connector)                       │   │
+│  │  - 版本管理 (Version Control)                       │   │
+│  └─────────────────────────────────────────────────────┘   │
+├─────────────────────────────────────────────────────────────┤
+│  数据层 (Data Layer)                                      │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │  - 内存数据库 (In-Memory DB)                        │   │
+│  │  - 工作流存储                                       │   │
+│  │  - 执行记录存储                                     │   │
+│  └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-**启动前端**
+### 技术栈
+
+| 层级 | 技术 | 版本 |
+|------|------|------|
+| 前端框架 | React | 18.2.0 |
+| 类型系统 | TypeScript | 5.4.3 |
+| 构建工具 | Vite | 5.2.8 |
+| UI 框架 | ReactFlow | 自定义 |
+| 后端框架 | Gin | 1.9.0 |
+| 编程语言 | Go | 1.21+ |
+| 数据库 | 内存存储 | - |
+
+### 目录结构
+
+```
+FlowMind/
+├── backend/                    # 后端服务
+│   ├── cmd/                   # 命令入口
+│   │   └── main.go            # 主程序入口
+│   ├── internal/              # 内部模块
+│   │   ├── controller/        # REST API 控制器
+│   │   ├── router/            # 路由配置
+│   │   ├── engine/            # 工作流引擎
+│   │   ├── mcp/               # MCP 协议实现
+│   │   ├── middleware/        # 中间件
+│   │   ├── database/          # 数据存储
+│   │   ├── model/             # 数据模型
+│   │   └── server/            # 服务器配置
+│   ├── Dockerfile             # Docker 配置
+│   ├── go.mod                 # Go 依赖管理
+│   └── go.sum                 # Go 依赖锁定
+├── frontend/                  # 前端应用
+│   ├── src/                   # 源代码
+│   │   ├── components/        # UI 组件
+│   │   ├── App.tsx            # 主应用组件
+│   │   ├── main.tsx           # 入口文件
+│   │   └── index.css          # 全局样式
+│   ├── index.html             # HTML 模板
+│   ├── package.json           # Node 依赖
+│   ├── vite.config.ts         # Vite 配置
+│   └── tsconfig.json          # TypeScript 配置
+├── docker-compose.yml         # Docker Compose
+└── README.md                  # 项目文档
+```
+
+## 安装与运行
+
+### 环境要求
+
+- Go 1.21+
+- Node.js 18+
+- npm 9+
+
+### 快速开始
+
+#### 方式一：本地运行
+
+**1. 启动后端服务**
+
+```bash
+cd backend
+go build -o flowmind-backend.exe ./cmd/main.go
+./flowmind-backend.exe
+```
+
+后端服务将在 `http://localhost:8080` 启动。
+
+**2. 启动前端服务**
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-### Docker 部署
+前端服务将在 `http://localhost:5173` 启动。
+
+#### 方式二：Docker 运行
 
 ```bash
 docker-compose up -d
 ```
 
 ### 访问地址
-- 前端: http://localhost:5173
-- 后端 API: http://localhost:8080
 
-## 🔑 测试账号
+| 服务 | 地址 |
+|------|------|
+| 前端应用 | http://localhost:5173 |
+| 后端 API | http://localhost:8080 |
 
-```
-用户名: admin
-密码: admin123
-```
+## 使用指南
 
-## 📁 项目结构
+### 登录系统
 
-```
-FlowMind/
-├── backend/                    # Go 后端服务
-│   ├── cmd/main.go            # 服务入口
-│   ├── internal/
-│   │   ├── controller/        # REST API 控制器
-│   │   ├── database/          # 数据存储
-│   │   ├── engine/            # 工作流执行引擎
-│   │   ├── mcp/               # MCP 协议实现
-│   │   ├── middleware/        # 中间件（认证、限流）
-│   │   └── router/            # API 路由
-│   └── go.mod                 # Go 依赖
-├── frontend/                   # React 前端
-│   ├── src/
-│   │   ├── components/        # UI 组件
-│   │   ├── App.tsx            # 主应用
-│   │   └── index.css          # 样式文件
-│   └── package.json
-├── deploy/                    # 部署配置
-│   └── mysql/init.sql         # MySQL 初始化脚本
-├── .github/workflows/         # GitHub Actions
-└── docker-compose.yml         # Docker 编排配置
-```
+1. 访问 http://localhost:5173
+2. 使用测试账号登录：
+   - 用户名：`admin`
+   - 密码：`admin123`
 
-## 📡 API 接口
+### 创建工作流
 
-### 认证
-- `POST /api/login` - 用户登录
+1. 登录后点击左侧边栏的「+ 添加工作流」按钮
+2. 输入工作流名称和描述
+3. 点击「创建」完成
 
-### 工作流
-- `GET /api/workflows` - 获取工作流列表
-- `POST /api/workflows` - 创建工作流
-- `GET /api/workflows/:id` - 获取工作流详情
-- `PUT /api/workflows/:id` - 更新工作流
-- `DELETE /api/workflows/:id` - 删除工作流
-- `POST /api/workflows/:id/execute` - 执行工作流
+### 设计工作流
 
-### 版本控制
-- `GET /api/workflows/:id/versions` - 获取版本列表
-- `POST /api/workflows/:id/versions` - 创建版本
-- `POST /api/workflows/:id/versions/:versionId/rollback` - 回滚版本
+1. 选择一个工作流进入编辑器
+2. 从左侧节点面板拖拽节点到画布
+3. 点击节点右侧的连接点，拖动画线连接到目标节点
+4. 点击节点可以在右侧属性面板编辑配置
 
-### 健康检查
-- `GET /health` - 健康检查
-- `GET /ready` - 就绪检查
+### 保存工作流
 
-## 🔧 部署到 GitHub Pages
+点击顶部工具栏的「保存」按钮保存当前工作流。
 
-### 自动部署
-项目已配置 GitHub Actions，推送代码到 `main` 分支后自动部署到 GitHub Pages。
+### 执行工作流
 
-### 手动部署
-```bash
-cd frontend
-npm install
-npm run build
-npx gh-pages -d dist
+1. 确保工作流已保存
+2. 点击顶部工具栏的「执行」按钮
+3. 在弹出的执行窗口中查看执行日志
+
+### 导入/导出工作流
+
+- **导出**：点击「导出」按钮，将工作流保存为 JSON 文件
+- **导入**：点击「导入」按钮，选择 JSON 文件导入工作流
+
+## API 接口说明
+
+### 认证接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | /api/login | 用户登录 |
+
+**请求示例：**
+```json
+{
+  "username": "admin",
+  "password": "admin123"
+}
 ```
 
-### 访问地址
-部署成功后访问：`https://<username>.github.io/FlowMind/`
+**响应示例：**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": "admin"
+}
+```
 
-## 📝 License
+### 工作流接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | /api/workflows | 获取工作流列表 |
+| POST | /api/workflows | 创建工作流 |
+| GET | /api/workflows/:id | 获取工作流详情 |
+| PUT | /api/workflows/:id | 更新工作流 |
+| DELETE | /api/workflows/:id | 删除工作流 |
+| POST | /api/workflows/:id/execute | 执行工作流 |
+
+### 版本管理接口
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | /api/workflows/:id/versions | 获取版本列表 |
+| POST | /api/workflows/:id/versions | 创建版本 |
+| GET | /api/workflows/:id/versions/:versionId | 获取版本详情 |
+| DELETE | /api/workflows/:id/versions/:versionId | 删除版本 |
+| POST | /api/workflows/:id/versions/:versionId/rollback | 回滚版本 |
+
+## 节点类型说明
+
+### 开始节点
+- **图标**：▶️
+- **说明**：工作流的起点，每个工作流必须有且仅有一个开始节点
+- **配置**：无需配置
+
+### 结束节点
+- **图标**：⏹️
+- **说明**：工作流的终点，标记工作流完成
+- **配置**：无需配置
+
+### 代码节点
+- **图标**：💻
+- **说明**：执行自定义 JavaScript 代码
+- **配置**：
+  - `code`：要执行的 JavaScript 代码
+
+### MCP 节点
+- **图标**：🔌
+- **说明**：调用 MCP (Model Context Protocol) 工具
+- **配置**：
+  - `providerId`：MCP 提供者 ID
+  - `method`：要调用的方法
+  - `params`：方法参数
+
+### 条件节点
+- **图标**：🔀
+- **说明**：根据条件分支执行不同路径
+- **配置**：
+  - `condition`：条件表达式
+  - `truePath`：条件为真时的路径
+  - `falsePath`：条件为假时的路径
+
+## 工作流执行流程
+
+```
+开始节点
+    │
+    ▼
+[节点1] ──→ [节点2] ──→ [条件节点]
+                                │
+              ┌─────────────────┴─────────────────┐
+              ▼                                   ▼
+        [条件为真]                           [条件为假]
+              │                                   │
+              ▼                                   ▼
+        [节点3] ──→ [结束节点]              [节点4] ──→ [结束节点]
+```
+
+## 安全说明
+
+### 认证机制
+- 使用 JWT (JSON Web Token) 进行身份认证
+- Token 有效期为 24 小时
+- 请求时需在 `Authorization` 头中携带 `Bearer {token}`
+
+### 限流控制
+- 单用户每分钟最多请求 60 次
+- 超过限制将返回 429 状态码
+
+### CORS 策略
+- 开发环境允许所有来源访问
+- 生产环境应限制允许的域名
+
+## 常见问题
+
+### Q: 登录失败怎么办？
+
+A: 请检查用户名和密码是否正确：
+- 用户名：`admin`
+- 密码：`admin123`
+
+### Q: 工作流无法执行？
+
+A: 请确保：
+1. 工作流已保存
+2. 工作流至少包含一个开始节点和一个结束节点
+3. 所有节点已正确连接
+
+### Q: 如何导入工作流？
+
+A: 点击顶部「导入」按钮，选择 JSON 格式的工作流文件即可。
+
+### Q: Solo 环境无法访问？
+
+A: Solo 环境可能存在网络隔离限制，请使用独立浏览器访问 `http://localhost:5173`。
+
+## 更新日志
+
+### v1.0.0 (2026-05-07)
+
+- ✅ 可视化工作流编辑器
+- ✅ 多节点类型支持（开始、结束、代码、MCP、条件）
+- ✅ 节点连接与连线绘制
+- ✅ 工作流 CRUD 操作
+- ✅ 版本控制功能
+- ✅ JWT 认证系统
+- ✅ 工作流执行引擎
+- ✅ 现代 UI 设计
+- ✅ 响应式布局
+
+## 许可证
 
 MIT License
 
-## 🤝 Contributing
+## 联系方式
 
-欢迎提交 Issue 和 Pull Request！
+如有问题或建议，请联系开发团队。

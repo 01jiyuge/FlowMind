@@ -2,6 +2,7 @@ package database
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 	"time"
 
@@ -108,10 +109,10 @@ func RollbackToVersion(workflowID, versionID string) error {
 		return errors.New("version not found")
 	}
 
-	workflowMu.Lock()
+	workflowsMu.Lock()
 	w, ok := workflows[workflowID]
 	if !ok {
-		workflowMu.Unlock()
+		workflowsMu.Unlock()
 		return errors.New("workflow not found")
 	}
 
@@ -119,7 +120,7 @@ func RollbackToVersion(workflowID, versionID string) error {
 	now := time.Now()
 	w.UpdatedAt = &now
 	workflows[workflowID] = w
-	workflowMu.Unlock()
+	workflowsMu.Unlock()
 
 	return nil
 }

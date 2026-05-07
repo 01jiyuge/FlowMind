@@ -22,20 +22,18 @@ func SetupRoutes(r *gin.Engine) {
         workflow := protected.Group("/workflows")
         {
             workflow.GET("", controller.ListWorkflows)
-            workflow.GET("/:id", controller.GetWorkflow)
             workflow.POST("", controller.CreateWorkflow)
+            
+            workflow.GET("/:id", controller.GetWorkflow)
             workflow.PUT("/:id", controller.UpdateWorkflow)
             workflow.DELETE("/:id", controller.DeleteWorkflow)
             workflow.POST("/:id/execute", controller.ExecuteWorkflow)
             
-            version := workflow.Group("/:workflowId/versions")
-            {
-                version.GET("", controller.ListVersions)
-                version.POST("", controller.CreateVersion)
-                version.GET("/:id", controller.GetVersion)
-                version.DELETE("/:id", controller.DeleteVersion)
-                version.POST("/:versionId/rollback", controller.RollbackVersion)
-            }
+            workflow.GET("/:id/versions", controller.ListVersions)
+            workflow.POST("/:id/versions", controller.CreateVersion)
+            workflow.GET("/:id/versions/:versionId", controller.GetVersion)
+            workflow.DELETE("/:id/versions/:versionId", controller.DeleteVersion)
+            workflow.POST("/:id/versions/:versionId/rollback", controller.RollbackVersion)
         }
 
         execution := protected.Group("/executions")

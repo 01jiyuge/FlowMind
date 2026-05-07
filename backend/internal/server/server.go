@@ -45,8 +45,9 @@ func (s *Server) Run() {
     database.InitDB()
     router.SetupRoutes(s.router)
 
-    log.Printf("Server starting on port %s", port)
-    err := s.router.Run(fmt.Sprintf(":%s", port))
+    addr := fmt.Sprintf("0.0.0.0:%s", port)
+    log.Printf("Server starting on %s", addr)
+    err := s.router.Run(addr)
     if err != nil {
         log.Fatalf("Failed to start server: %v", err)
     }

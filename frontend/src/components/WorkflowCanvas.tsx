@@ -40,6 +40,9 @@ const nodeIcons: Record<string, string> = {
   condition: '?',
 };
 
+const NODE_WIDTH = 160;
+const NODE_HEIGHT = 80;
+
 export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
   nodes,
   setNodes,
@@ -52,6 +55,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
   const [dragging, setDragging] = useState<string | null>(null);
   const [connecting, setConnecting] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -60,8 +64,8 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
       if (!type || !canvasRef.current) return;
 
       const rect = canvasRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left - 75;
-      const y = e.clientY - rect.top - 40;
+      const x = e.clientX - rect.left - NODE_WIDTH / 2;
+      const y = e.clientY - rect.top - NODE_HEIGHT / 2;
 
       const labelMap: Record<string, string> = {
         'start': '开始',
@@ -101,8 +105,8 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
 
     if (!dragging || !canvasRef.current) return;
 
-    const x = Math.max(0, e.clientX - rect.left - 75);
-    const y = Math.max(0, e.clientY - rect.top - 40);
+    const x = Math.max(0, e.clientX - rect.left - NODE_WIDTH / 2);
+    const y = Math.max(0, e.clientY - rect.top - NODE_HEIGHT / 2);
 
     const newNodes = nodes.map((node) =>
       node.id === dragging ? { ...node, x, y } : node
@@ -118,6 +122,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
   const handleCanvasClick = () => {
     setSelectedNode(null);
     setConnecting(null);
+    setHoveredEdge(null);
   };
 
   const handleNodeMouseDown = (e: React.MouseEvent, node: CanvasNode) => {
@@ -134,20 +139,49 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
   const handleConnectEnd = (e: React.MouseEvent, targetNodeId: string) => {
     e.stopPropagation();
     if (connecting && connecting !== targetNodeId) {
-      const newEdge: CanvasEdge = {
-        id: `edge-${connecting}-${targetNodeId}-${Date.now()}`,
-        source: connecting,
-        target: targetNodeId,
-      };
-      const newEdges = [...edges, newEdge];
-      setEdges(newEdges);
+      const exists = edges.some(
+        (edge) => edge.source === connecting && edge.target === targetNodeId
+      );
+      if (!exists) {
+        const newEdge: CanvasEdge = {
+          id: `edge-${connecting}-${targetNodeId}-${Date.now()}`,
+          source: connecting,
+          target: targetNodeId,
+        };
+        const newEdges = [...edges, newEdge];
+        setEdges(newEdges);
+      }
     }
     setConnecting(null);
   };
 
+  const handleEdgeClick = (e: React.MouseEvent, edgeId: string) => {
+    e.stopPropagation();
+    setHoveredEdge(edgeId);
+  };
+
+  const handleEdgeDoubleClick = (e: React.MouseEvent, edgeId: string) => {
+    e.stopPropagation();
+    const newEdges = edges.filter((edge) => edge.id !== edgeId);
+    setEdges(newEdges);
+    setHoveredEdge(null);
+  };
+
   const getNodePosition = (nodeId: string) => {
     const node = nodes.find((n) => n.id === nodeId);
-    return node ? { x: node.x + 160, y: node.y + 25 } : { x: 0, y: 0 };
+    return node ? { x: node.x + NODE_WIDTH, y: node.y + NODE_HEIGHT / 2 } : { x: 0, y: 0 };
+  };
+
+  const getTargetPosition = (nodeId: string) => {
+    const node = nodes.find((n) => n.id === nodeId);
+    return node ? { x: node.x, y: node.y + NODE_HEIGHT / 2 } : { x: 0, y: 0 };
+  };
+
+  const drawBezierCurve = (sourceX: number, sourceY: number, targetX: number, targetY: number) => {
+    const dx = targetX - sourceX;
+    const controlOffset = Math.min(Math.abs(dx) * 0.5, 100);
+    
+    return `M ${sourceX} ${sourceY} C ${sourceX + controlOffset} ${sourceY}, ${targetX - controlOffset} ${targetY}, ${targetX} ${targetY}`;
   };
 
   return (
@@ -173,33 +207,73 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
           >
             <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />
           </marker>
+          <marker
+            id="arrowhead-hover"
+            markerWidth="12"
+            markerHeight="8"
+            refX="10"
+            refY="4"
+            orient="auto"
+          >
+            <polygon points="0 0, 12 4, 0 8" fill="#f87171" />
+          </marker>
         </defs>
+
         {edges.map((edge) => {
           const sourcePos = getNodePosition(edge.source);
-          const targetPos = getNodePosition(edge.target);
+          const targetPos = getTargetPosition(edge.target);
+          const pathD = drawBezierCurve(sourcePos.x, sourcePos.y, targetPos.x, targetPos.y);
+          const isHovered = hoveredEdge === edge.id;
+
           return (
-            <line
-              key={edge.id}
-              x1={sourcePos.x}
-              y1={sourcePos.y}
-              x2={targetPos.x - 160}
-              y2={targetPos.y}
-              stroke="#3b82f6"
-              strokeWidth="2"
-              markerEnd="url(#arrowhead)"
-            />
+            <g key={edge.id}>
+              <path
+                d={pathD}
+                fill="none"
+                stroke={isHovered ? '#f87171' : '#3b82f6'}
+                strokeWidth={isHovered ? 3 : 2}
+                strokeLinecap="round"
+                markerEnd={isHovered ? 'url(#arrowhead-hover)' : 'url(#arrowhead)'}
+                className="canvas-edge"
+                style={{
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                }}
+                onClick={(e) => handleEdgeClick(e, edge.id)}
+                onDoubleClick={(e) => handleEdgeDoubleClick(e, edge.id)}
+                onMouseEnter={() => setHoveredEdge(edge.id)}
+                onMouseLeave={() => setHoveredEdge(null)}
+              />
+              {isHovered && (
+                <text
+                  x={(sourcePos.x + targetPos.x) / 2}
+                  y={(sourcePos.y + targetPos.y) / 2 - 10}
+                  fill="#f87171"
+                  fontSize="12"
+                  textAnchor="middle"
+                  className="edge-delete-hint"
+                >
+                  双击删除
+                </text>
+              )}
+            </g>
           );
         })}
+
         {connecting && (
-          <line
-            x1={getNodePosition(connecting).x}
-            y1={getNodePosition(connecting).y}
-            x2={mousePos.x}
-            y2={mousePos.y}
+          <path
+            d={drawBezierCurve(
+              getNodePosition(connecting).x,
+              getNodePosition(connecting).y,
+              mousePos.x,
+              mousePos.y
+            )}
+            fill="none"
             stroke="#06b6d4"
             strokeWidth="2"
             strokeDasharray="5,5"
             markerEnd="url(#arrowhead)"
+            className="connecting-edge"
           />
         )}
       </svg>
@@ -212,6 +286,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
             position: 'absolute',
             left: node.x,
             top: node.y,
+            width: NODE_WIDTH,
             background: nodeColors[node.type] || nodeColors.code,
           }}
           onMouseDown={(e) => handleNodeMouseDown(e, node)}
@@ -223,14 +298,28 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
               {node.config.code.slice(0, 30)}...
             </div>
           )}
+
           <div 
             className="node-connector"
             onMouseDown={(e) => handleConnectStart(e, node.id)}
+            title="点击拖拽创建连线"
           />
           <div 
             className="node-target"
             onMouseUp={(e) => handleConnectEnd(e, node.id)}
+            title="点击完成连线"
           />
+
+          {node.type === 'condition' && (
+            <>
+              <div 
+                className="node-connector node-connector-alt"
+                style={{ top: '70%' }}
+                onMouseDown={(e) => handleConnectStart(e, node.id)}
+                title="否分支"
+              />
+            </>
+          )}
         </div>
       ))}
 
@@ -239,6 +328,13 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
           <div className="empty-icon">📋</div>
           <div className="empty-text">从侧边栏拖拽节点来创建工作流</div>
           <div className="empty-hint">点击节点右侧圆点拖拽创建连线</div>
+        </div>
+      )}
+
+      {connecting && (
+        <div className="connecting-hint">
+          <div className="hint-arrow">→</div>
+          <span>点击目标节点完成连线</span>
         </div>
       )}
     </div>

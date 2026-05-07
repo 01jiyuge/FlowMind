@@ -123,7 +123,7 @@ func executeInProcess(code string, language string) ExecutionResult {
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	
-	ctx, cancel := context.WithTimeout(context.Background(), defaultConfig.Timeout)
+	_, cancel := context.WithTimeout(context.Background(), defaultConfig.Timeout)
 	defer cancel()
 	cmd.Env = append(cmd.Env, "PATH=/usr/bin:/bin")
 	

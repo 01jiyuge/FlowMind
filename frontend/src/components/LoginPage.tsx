@@ -40,6 +40,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
         <div className="bg-circle bg-circle-1"></div>
         <div className="bg-circle bg-circle-2"></div>
         <div className="bg-circle bg-circle-3"></div>
+        <div className="bg-circle bg-circle-4"></div>
         <div className="bg-grid"></div>
       </div>
 

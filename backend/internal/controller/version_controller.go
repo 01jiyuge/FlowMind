@@ -8,7 +8,7 @@ import (
 )
 
 func CreateVersion(c *gin.Context) {
-	workflowID := c.Param("workflowId")
+	workflowID := c.Param("id")
 	var input struct {
 		Name string `json:"name"`
 	}
@@ -33,7 +33,7 @@ func CreateVersion(c *gin.Context) {
 }
 
 func ListVersions(c *gin.Context) {
-	workflowID := c.Param("workflowId")
+	workflowID := c.Param("id")
 
 	versions, err := database.GetWorkflowVersions(workflowID)
 	if err != nil {
@@ -45,7 +45,7 @@ func ListVersions(c *gin.Context) {
 }
 
 func GetVersion(c *gin.Context) {
-	id := c.Param("id")
+	id := c.Param("versionId")
 
 	version, err := database.GetWorkflowVersion(id)
 	if err != nil {

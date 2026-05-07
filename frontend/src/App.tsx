@@ -37,6 +37,7 @@ interface HistoryState {
 
 const App: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [activeWorkflowId, setActiveWorkflowId] = useState<string | null>(null);
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
@@ -52,6 +53,8 @@ const App: React.FC = () => {
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       validateToken();
+    } else {
+      setIsLoading(false);
     }
   }, []);
 
@@ -64,6 +67,8 @@ const App: React.FC = () => {
       localStorage.removeItem('token');
       delete axios.defaults.headers.common['Authorization'];
       setIsLoggedIn(false);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -287,6 +292,21 @@ const App: React.FC = () => {
     saveToHistory();
     setEdges(newEdges);
   };
+
+  if (isLoading) {
+    return (
+      <div className="loading-container">
+        <div className="loading-spinner-wrapper">
+          <svg className="loading-spinner" width="50" height="50" viewBox="0 0 24 24" fill="none">
+            <circle className="spinner-circle" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeDasharray="18 6" transform="rotate(-90 12 12)">
+              <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+          <div className="loading-text">加载中...</div>
+        </div>
+      </div>
+    );
+  }
 
   if (!isLoggedIn) {
     return <LoginPage onLogin={handleLogin} />;
